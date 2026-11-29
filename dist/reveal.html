@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The birthday turn · Pi Brick Studio</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="reveal.css">
+</head><body>
+<header><div class="bar"><a href="index.html" class="brand"><span class="logo" aria-hidden="true">π</span>Pi Brick Studio</a><nav aria-label="Main"><a href="index.html#library">Brick library</a><a href="index.html#build">Build with π</a><a href="reveal.html" aria-current="page">Birthday reveal</a></nav></div></header>
+<main class="reveal">
+<h1>The birthday turn<span>.</span></h1>
+<p class="lead">Each decimal places one brick. A quarter-turn lines up the brick edges into two rows of letters.</p>
+<div class="views">
+<figure><figcaption><h2>The sculpture</h2></figcaption>
+<div class="stage dark"><svg id="turntable" viewBox="0 0 480 270" role="img" aria-label="Side view of the completed brick build"></svg></div>
+<div class="controller"><div class="dial-row"><label class="dial"><span class="knob"><input id="angle" type="range" min="0" max="360" value="0" aria-label="Rotate"></span><span>Rotate<output id="angle-value" for="angle">0°</output></span></label><label class="dial"><span class="knob"><input id="tilt" type="range" min="0" max="90" value="13" aria-label="Tilt"></span><span>Tilt<output id="tilt-value" for="tilt">13°</output></span></label></div><div class="view-actions"><button id="top" type="button">Top view</button><button id="play" type="button">Play quarter-turn</button></div></div></figure>
+<figure><figcaption><h2>The reveal</h2><span class="angle">90°</span></figcaption>
+<div class="stage light"><svg id="front" viewBox="0 0 480 270" role="img" aria-label="The same build rotated 90 degrees, with HAPPY above BDAY"></svg></div>
+<p class="caption"><span id="description"></span></p></figure>
+</div>
+<div class="sequence"><a class="try-build" id="try-build" href="index.html#build">Build it with π</a><details><summary>The build sequence</summary><div class="digits" id="digits" ></div></details></div>
+</main><script src="pieces.js"></script><script src="layouts.js"></script><script src="model.js"></script><script src="reveal.js"></script>
+</body></html>
