@@ -16,7 +16,7 @@ The game opens full screen on the build. Press **.** (or the gold key), then typ
 - **H** gives a hint: the first press outlines the next brick with a pulsing ring (count its studs), the second names the digit. Pressing H before the decimal point starts the game. Three hints in a row offer to skip to the final brick.
 - **Backspace** removes the last brick, and with none left takes back the decimal point.
 
-The first 54 correct decimal digits complete the puzzle. Afterwards, **Inspect the sculpture** lets you drag (or use the arrow keys) to turn it, **Show the message** swings it back to the front, and **Start over** returns to `3`.
+The first 81 correct decimal digits complete the stud-up sculpture. Each brick connects to a deck or to studs already placed. Afterwards, **Inspect the sculpture** lets you drag (or use the arrow keys) to turn it, **Show the message** swings it back to the front, and **Start over** returns to `3`.
 
 On another computer, open `dist/index.html` from the browser’s **Open File** menu. The app runs directly from the checkout, including offline.
 
@@ -24,7 +24,7 @@ On another computer, open `dist/index.html` from the browser’s **Open File** m
 
 **Brick library** (`index.html#library`) shows the shape and color for each digit. Select a brick to enlarge it. The library also lets you compare alternate shapes for 5 and 7. The birthday sculpture uses the equal-arm elbows.
 
-**Birthday reveal** (`reveal.html`) opens the finished sculpture beside its front view. Use **Rotate** to spin it through 360°, **Tilt** to move up to 90°, or **Top view** to inspect the baseplates. **Play quarter-turn** previews the surprise without entering the digits. The expandable **Build sequence** contains all 54 digits.
+**Birthday reveal** (`reveal.html`) opens the finished sculpture beside its front view. Use **Rotate** to spin it through 360°, **Tilt** to move up to 90°, or **Top view** to inspect the baseplates. **Play quarter-turn** previews the surprise without entering the digits. The expandable **Build sequence** contains all 81 digits.
 
 <details>
 <summary>See the birthday message</summary>
@@ -50,7 +50,7 @@ The HTML, CSS, and JavaScript in `dist/` are the editable source. The [hosting m
 
 ## Decision records
 
-- [Drive the build with 54 decimal digits of π](docs/adr/0001-pi-sequence.md)
+- [Place one brick per decimal digit of π](docs/adr/0001-pi-sequence.md)
 - [Encode each digit as a stud count](docs/adr/0002-digit-pieces.md)
 - [Reveal HAPPY BDAY through brick geometry and a quarter-turn](docs/adr/0003-geometric-reveal.md)
 - [Seat both words on matching studded baseplates](docs/adr/0004-two-tier-stand.md)

@@ -1,11 +1,11 @@
-// A brick is a single extruded footprint. Studs and body rotate together.
+// Extrude every footprint upward from its placement on the stud grid.
 function makeBrick(piece, placement, index){
-  const [ox,oy,oz,width,upright]=placement;
+  const {x:ox,y:oy,z:oz,width}=placement;
   const depth=width===piece.l?piece.w:piece.l;
   const height=piece.height ?? (piece.digit===9||piece.digit===0?1/3:1);
   const elbow=piece.digit===5||piece.digit===7;
   const outline=elbow?[[0,0],[width,0],[width,1],[1,1],[1,depth],[0,depth]]:[[0,0],[width,0],[width,depth],[0,depth]];
-  const vertex=(u,v,w)=>upright?[ox+1-v,oy+u,oz+w]:[ox+u,oy+v,oz+w];
+  const vertex=(u,v,w)=>[ox+u,oy+v,oz+w];
   const colors={};
   const shade=factor=>{
     if(!colors[factor]){
@@ -36,14 +36,14 @@ function makeBrick(piece, placement, index){
     }
     studs.push({base:ring.map(([a,b])=>vertex(a,height,b)),top:ring.map(([a,b])=>vertex(a,height+.14,b))});
   }
-  return {index,faces,studs,cap:shade(1.14),rim:shade(.87),center:vertex(width/2,height/2,depth/2)};
+  return {index,placement,faces,studs,cap:shade(1.14),rim:shade(.87),center:vertex(width/2,height/2,depth/2)};
 }
 const sculptureBricks=layout.places.map((place,i)=>makeBrick(pieces[Number(birthdayDigits[i])],place,i));
 
 // Both words sit flush on their decks. The deeper lower deck also carries
 // four piers below the corners of the raised rear deck.
 function standPart(name,x,y,z,width,depth,height,color){
-  return makeBrick({l:width,w:depth,height,hex:color,smooth:true},[x,y,z,width,0],name);
+  return makeBrick({l:width,w:depth,height,hex:color,smooth:true},{x,y,z,width},name);
 }
 function baseplate(name,x,y,z,width,depth,height){
   const part=standPart(name,x,y,z,width,depth,height,'#758ba4');
@@ -51,10 +51,10 @@ function baseplate(name,x,y,z,width,depth,height){
   part.grid={x,y:y+height,z,width,depth};
   return part;
 }
-const lowerDeck=baseplate('lower-deck',-17,-.6,-8,34,19,.6);
-const upperDeck=baseplate('upper-deck',-14,5.5,1,29,10,.5);
+const lowerDeck=baseplate('lower-deck',-19,-.6,-8,38,19,.6);
+const upperDeck=baseplate('upper-deck',-18,5.5,1,36,10,.5);
 const piers=[];
-for(const x of [-14,12])for(const z of [2,8]){
+for(const x of [-17,15])for(const z of [2,8]){
   piers.push(standPart('pier-'+x+'-'+z,x,0,z,2,2,5.5,'#61768c'));
 }
 const stand=[lowerDeck,...piers,upperDeck];
@@ -121,30 +121,41 @@ function renderBuild(rotation,count=sculptureBricks.length,tilt){
   function depthOrder(bricks){
     return bricks.map(brick=>({brick,depth:camera(brick.center)[2]})).sort(byDepth).map(item=>item.brick);
   }
-  // For level and overhead views, a solid deck occludes only parts below it.
-  const lower=placed.filter(brick=>layout.places[brick.index][1]<6);
-  const upper=placed.filter(brick=>layout.places[brick.index][1]>=6);
-  const ordered=[lowerDeck,...depthOrder([...piers,...lower]),upperDeck,...depthOrder(upper)];
+  // Letters occupy separate horizontal spans. Draw the farther letters first,
+  // then work up each stack so a covered stud stays behind the next course.
+  function letterOrder(a,b){
+    const p=a.placement,q=b.placement;
+    return (p.letterX-q.letterX)*sin || p.y-q.y || (p.x-q.x)*sin;
+  }
+  const lower=placed.filter(brick=>brick.placement.y<6).sort(letterOrder);
+  const upper=placed.filter(brick=>brick.placement.y>=6).sort(letterOrder);
+  // All piers sit behind the lower word when viewed from the front.
+  const supports=depthOrder(piers);
+  const ground=cos>=0?[...supports,...lower]:[...lower,...supports];
+  const ordered=[lowerDeck,...ground,upperDeck,...upper];
   return ordered.map(brick=>{
     const surfaces=[];
     for(const {points,fill,edge} of brick.faces){
       const p=points.map(project);
       if(facing(p))surfaces.push({depth:p.reduce((n,v)=>n+v[2],0)/p.length,html:polygon(p,fill,edge)});
     }
+    // Every stud is above the body. Even the back row is visible over its top face.
+    const studSurfaces=[];
     for(const stud of brick.studs){
       const top=stud.top.map(project), base=stud.base.map(project);
-      // The far side of the studded surface is occluded by the brick itself.
-      if(!facing(top))continue;
+      // At a level camera angle the cap is edge-on but the wall is visible.
       const rim=[];
       for(let i=0;i<top.length;i++){
         const j=(i+1)%top.length;
         const side=[base[i],base[j],top[j],top[i]];
         if(facing(side))rim.push(side);
       }
-      const html=rim.map(p=>polygon(p,brick.rim,brick.rim)).join('')+polygon(top,brick.cap,brick.rim);
-      surfaces.push({depth:top.reduce((n,v)=>n+v[2],0)/top.length,html});
+      const html=rim.map(p=>polygon(p,brick.rim,brick.rim)).join('')+(facing(top)?polygon(top,brick.cap,brick.rim):'');
+      studSurfaces.push({depth:top.reduce((n,v)=>n+v[2],0)/top.length,html});
     }
     const attribute=typeof brick.index==='number'?'data-brick':'data-support';
-    return '<g '+attribute+'="'+brick.index+'">'+surfaces.sort(byDepth).map(s=>s.html).join('')+(brick.grid?baseplateStuds(brick):'')+'</g>';
+    const body=surfaces.sort(byDepth).map(s=>s.html).join('');
+    const studs=brick.grid?baseplateStuds(brick):studSurfaces.sort(byDepth).map(s=>s.html).join('');
+    return '<g '+attribute+'="'+brick.index+'">'+body+studs+'</g>';
   }).join('');
 }
