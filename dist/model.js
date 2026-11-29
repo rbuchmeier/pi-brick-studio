@@ -123,9 +123,10 @@ function renderBuild(rotation,count=sculptureBricks.length,tilt){
   }
   // Letters occupy separate horizontal spans. Draw the farther letters first,
   // then work up each stack so a covered stud stays behind the next course.
+  // Within a course, pieces set back from the letter's face are drawn first.
   function letterOrder(a,b){
     const p=a.placement,q=b.placement;
-    return (p.letterX-q.letterX)*sin || p.y-q.y || (p.x-q.x)*sin;
+    return (p.letterX-q.letterX)*sin || p.y-q.y || (p.x-q.x)*sin || (q.z-p.z)*cos;
   }
   const lower=placed.filter(brick=>brick.placement.y<6).sort(letterOrder);
   const upper=placed.filter(brick=>brick.placement.y>=6).sort(letterOrder);
